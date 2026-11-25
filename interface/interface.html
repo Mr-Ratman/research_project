@@ -114,6 +114,15 @@ select {
   font-size: 150%;
   cursor: pointer;
 }
+#table_output .sort {
+  color: grey;
+}
+#table_output .sort.selected {
+  color: red;
+}
+#table_output .sort:hover {
+  color: black;
+}
 #contacts_close_container {
   float: right;
 }
@@ -166,6 +175,48 @@ document.addEventListener("pagination_update", function(e) {
     div_output.style.display = "none";
     results_container.style.display = "initial";
   }
+
+  /*if sort parameter is present*/
+  if (e.detail.sort) {
+    switch (e.detail.sort.field) {
+      case "school":
+        if (e.detail.sort.ascending) {
+          school_list.sort((a, b) => {return a.school.toUpperCase() < b.school.toUpperCase() ? -1 : a.school.toUpperCase() > b.school.toUpperCase() ? 1 : 0;});
+        } else {
+          school_list.sort((a, b) => {return a.school.toUpperCase() > b.school.toUpperCase() ? -1 : a.school.toUpperCase() < b.school.toUpperCase() ? 1 : 0;});
+        }
+        break;
+      case "created":
+        if (e.detail.sort.ascending) {
+          school_list.sort((a, b) => {return new Date(a.created) - new Date(b.created)});
+        } else {
+          school_list.sort((a, b) => {return new Date(b.created) - new Date(a.created)});
+        }
+        break;
+      case "ages":
+        if (e.detail.sort.ascending) {
+          school_list.sort((a, b) => {return a.ages.min - b.ages.min});
+        } else {
+          school_list.sort((a, b) => {return b.ages.min - a.ages.min});
+        }
+        break;
+      case "students":
+        if (e.detail.sort.ascending) {
+          school_list.sort((a, b) => {return a.students - b.students});
+        } else {
+          school_list.sort((a, b) => {return b.students - a.students});
+        }
+        break;
+      case "fees":
+        if (e.detail.sort.ascending) {
+          school_list.sort((a, b) => {return a.fees.min - b.fees.min});
+        } else {
+          school_list.sort((a, b) => {return b.fees.min - a.fees.min});
+        }
+        break;
+    }
+  }
+
   /*get schools for current page chosen in paginators - slice still works if "end" is greater than school_list.length*/
   for (let school of school_list.slice((e.detail.selected - 1) * 100, e.detail.selected * 100)) {
     /*create a row in results table*/
@@ -856,6 +907,26 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 
+  /*if a sort button is clicked, reorder results*/
+  table_output.addEventListener("click", function(e) {
+    if (e.target.classList.contains("sort")) {
+      /*unselect all sort buttons*/
+      let sort_buttons = document.querySelectorAll(".sort");
+      for (let sort_button of sort_buttons) {
+        sort_button.classList.remove("selected");
+      }
+      /*select current sort button*/
+      e.target.classList.add("selected");
+      /*find field name for this sort button*/
+      let field = e.target.closest("th").firstChild.textContent;
+      let ascending = true;
+      if (e.target.textContent[0] == "⬇") {
+        ascending = false;
+      }
+      document.querySelector(".div_paginator").querySelector("td").dispatchEvent(new CustomEvent("pagination_update", {bubbles: true, detail: {selected: 1, page_after_previous_truncation: null, sort: {field: field, ascending: ascending}}}));
+    }
+  });
+
   /*if a "show contacts" button is clicked, show contacts popup*/
   tbody_output.addEventListener("click", function(e) {
     if (e.target.dataset.id) {
@@ -1462,7 +1533,23 @@ document.addEventListener("DOMContentLoaded", function() {
   <div class='div_paginator'></div>
   <table id='table_output'>
     <thead>
-      <tr><th>school</th><th>city</th><th>stages</th><th>curricula</th><th>examinations</th><th>accreditors</th><th>departments</th><th>facilities</th><th>associations</th><th>school year start</th><th>miscellaneous</th><th>created</th><th>ages</th><th>students</th><th>fees</th><th>contacts</th></tr>
+      <tr>
+        <th>school<br><span class='sort info'>⬆<span>sort ascending</span></span><span class='sort info'>⬇<span>sort descending</span></span></th>
+        <th>city</th><th>stages</th>
+        <th>curricula</th>
+        <th>examinations</th>
+        <th>accreditors</th>
+        <th>departments</th>
+        <th>facilities</th>
+        <th>associations</th>
+        <th>school year start</th>
+        <th>miscellaneous</th>
+        <th>created<br><span class='sort info'>⬆<span>sort ascending</span></span><span class='sort info'>⬇<span>sort descending</span></span></th>
+        <th>ages<br><span class='sort info'>⬆<span>sort ascending</span></span><span class='sort info'>⬇<span>sort descending</span></span></th>
+        <th>students<br><span class='sort info'>⬆<span>sort ascending</span></span><span class='sort info'>⬇<span>sort descending</span></span></th>
+        <th>fees<br><span class='sort info'>⬆<span>sort ascending</span></span><span class='sort info'>⬇<span>sort descending</span></span></th>
+        <th>contacts</th>
+      </tr>
     </thead>
     <tbody id='tbody_output'>
     </tbody>
