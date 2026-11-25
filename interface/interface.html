@@ -254,6 +254,9 @@ document.addEventListener("pagination_update", function(e) {
 });
 
 function apply_filters() {
+  /*unselect all sort buttons*/
+  unselect_sort_buttons();
+  
   /*begin with full list of schools*/
   school_list = data.schools;
   /*loop through all elements with id*/
@@ -316,6 +319,14 @@ function miscellaneous_to_text(school) {
   }
   /*remove the final comma and space*/
   return string_return.slice(0, -2);
+}
+
+/*unselect all sort buttons (at top of results table)*/
+function unselect_sort_buttons() {
+  let sort_buttons = document.querySelectorAll(".sort");
+  for (let sort_button of sort_buttons) {
+    sort_button.classList.remove("selected");
+  }
 }
 </script>
 <script>
@@ -911,10 +922,7 @@ document.addEventListener("DOMContentLoaded", function() {
   table_output.addEventListener("click", function(e) {
     if (e.target.classList.contains("sort")) {
       /*unselect all sort buttons*/
-      let sort_buttons = document.querySelectorAll(".sort");
-      for (let sort_button of sort_buttons) {
-        sort_button.classList.remove("selected");
-      }
+      unselect_sort_buttons();
       /*select current sort button*/
       e.target.classList.add("selected");
       /*find field name for this sort button*/
