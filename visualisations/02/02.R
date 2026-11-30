@@ -43,7 +43,7 @@ for (i in 1:length(categories$category)) {
       data = tibble(value = max, time = "before"), # create data table with position of image
       # !! is injection operator - forces evaluation of image path
       # without !! evaluation happens at end and image is always last image
-      aes(image = !!paste0("/Users/paul/Desktop/research project/graph PDF01P05/", categories$category[i], ".png")),
+      aes(image = !!paste0("categories$category[i], ".png")),
       size = 0.5
     ) +
     theme(
